@@ -8,6 +8,11 @@ kind: Namespace
 metadata:
   name: headlamp
 ---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: local-ai
+---
 kind: Kustomization
 apiVersion: kustomize.toolkit.fluxcd.io/v1
 metadata:
@@ -30,6 +35,20 @@ metadata:
 spec:
   interval: 5m
   path: ./calendar-flux/headlamp
+  prune: true
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+    namespace: flux-system
+---
+kind: Kustomization
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+metadata:
+  name: local-ai
+  namespace: local-ai
+spec:
+  interval: 5m
+  path: ./calendar-flux/local-ai
   prune: true
   sourceRef:
     kind: GitRepository

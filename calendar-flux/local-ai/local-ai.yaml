@@ -1,0 +1,47 @@
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: HelmRepository
+metadata:
+  name: go-skynet
+  namespace: local-ai
+spec:
+  interval: 24h
+  url: https://go-skynet.github.io/helm-charts/
+---
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: HelmChart
+metadata:
+  name: localai
+  namespace: localai
+spec:
+  interval: 24h
+  chart: local-ai
+  sourceRef:
+    kind: HelmRepository
+    name: go-skynet
+  version: "3.4.x"
+---
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: localai
+  namespace: localai
+spec:
+  interval: 12h
+  install:
+    strategy:
+      name: RetryOnFailure
+      retryInterval: 2m
+  upgrade:
+    strategy:
+      name: RetryOnFailure
+      retryInterval: 3m
+  chartRef:
+    kind: HelmChart
+    name: localai
+  values:
+    service:
+      type: LoadBalancer
+    # deployment:
+    #   env:
+    #     - name: LOCALAI_FORCE_META_BACKEND_CAPABILITY
+    #       value: "nvidia"
